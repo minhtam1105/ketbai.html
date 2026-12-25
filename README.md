@@ -1,1 +1,0 @@
-# ketbai.html
