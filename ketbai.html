@@ -1,1 +1,211 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #ffffff;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
 
+  .stage {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #ffffff;
+  }
+
+  /* Khung chứa cả 2 ảnh, mặc định phóng to để chỉ thấy hình bé */
+  .scene {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-origin: center center;
+    transform: scale(4.2); /* Chỉnh số này cho khớp độ to của hình bé phần trên */
+    transition: transform 2.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Khi kích hoạt zoom out */
+  .scene.zoomed-out {
+    transform: scale(1);
+  }
+
+  /* Ảnh nền to (toàn bộ bức tranh) */
+  .big-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 1.6s ease 0.2s;
+  }
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #ffffff;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+
+  .stage {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: #ffffff;
+    cursor: pointer; /* Biến con trỏ thành bàn tay để biết là ấn được */
+  }
+
+  /* Khung chứa cả 2 ảnh */
+  .scene {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-origin: center center;
+    /* Lúc đầu phóng vừa đủ để thấy trọn 4 mảnh ghép, không bị cắt đầu/đáy */
+    transform: scale(3.5); 
+    transition: transform 1.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Khi ấn vào -> thu về kích thước thật */
+  .scene.zoomed-out {
+    transform: scale(1);
+  }
+
+  /* Ảnh nền to */
+  .big-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 1.4s ease 0.1s;
+  }
+
+  .scene.zoomed-out .big-bg {
+    opacity: 1;
+  }
+
+  /* Ảnh 4 mảnh ghép trung tâm */
+  .small-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    /* Chỉnh nhỏ lại để lúc phóng 3.5x không bị tràn màn hình, và khi thu về khớp 4 mảnh giữa */
+    width: 18%; 
+    height: auto;
+    pointer-events: none;
+    transition: opacity 0.8s ease 1.2s; /* Mờ dần khi đã khớp vào nền */
+  }
+
+  /* Khi thu nhỏ xong, cho ảnh bé mờ nhẹ đi để hòa hẳn vào ảnh to (bỏ dòng này nếu muốn giữ nét viền) */
+  .scene.zoomed-out .small-center {
+    opacity: 0;
+  }
+
+  /* Chữ gợi ý nhỏ ở dưới (không che hình) */
+  .hint {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(43, 45, 66, 0.85);
+    color: #fff;
+    padding: 8px 20px;
+    border-radius: 20px;
+    font-size: 14px;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+    z-index: 10;
+  }
+
+  .hint.hidden {
+    opacity: 0;
+  }
+
+  /* Thông điệp hiện ra sau khi thu nhỏ xong */
+  .caption {
+    position: absolute;
+    bottom: 36px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(255, 255, 255, 0.92);
+    color: #222;
+    padding: 14px 26px;
+    border-radius: 16px;
+    font-size: 16px;
+    font-weight: 500;
+    text-align: center;
+    max-width: 85%;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.8s ease 1.5s;
+    z-index: 10;
+  }
+
+  .caption.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+  <div class="scene" id="scene">
+    <!-- THAY 2 LINK ẢNH CỦA BẠN VÀO ĐÂY -->
+    <img src="bg.jpg" class="big-bg" alt="Toàn cảnh">
+    <img src="Tự kỷ (2).png" class="small-center" alt="4 mảnh trung tâm">
+  </div>
+
+  <div class="hint" id="hint">Chạm vào mảnh ghép để xem bức tranh lớn</div>
+
+  <div class="caption" id="caption">
+    Câu chuyện này chỉ là một mảnh ghép nhỏ giữa vô vàn câu chuyện ngoài kia.
+  </div>
+</div>
+
+<script>
+  const stage = document.getElementById('stage');
+  const scene = document.getElementById('scene');
+  const hint = document.getElementById('hint');
+  const caption = document.getElementById('caption');
+
+  let isZoomedOut = false;
+
+  stage.addEventListener('click', () => {
+    isZoomedOut = !isZoomedOut; // Ấn lần 1 thu nhỏ, ấn lần nữa phóng lại như cũ (tiện test)
+    if (isZoomedOut) {
+      scene.classList.add('zoomed-out');
+      hint.classList.add('hidden');
+      caption.classList.add('show');
+    } else {
+      scene.classList.remove('zoomed-out');
+      hint.classList.remove('hidden');
+      caption.classList.remove('show');
+    }
+  });
+</script>
+
+</body>
+</html>
