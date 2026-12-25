@@ -52,24 +52,22 @@
     opacity: 1;
   }
 
-  /* Ảnh 4 mảnh ghép trung tâm - Ban đầu TÀNG HÌNH để không lộ bóng thứ 2 */
-  .small-center {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 18%;
-    height: auto;
-    pointer-events: none;
-    mix-blend-mode: multiply;
-    opacity: 0; /* Đổi thành 0 để không thấy hình mờ từ dưới chạy lên */
-    transition: opacity 0.8s ease;
-  }
+ .small-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 18%; /* Chỉnh % này cho khớp khít kích thước hình mờ */
+  height: auto;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0; /* 1. Ban đầu ẩn hẳn để không thấy chạy từ dưới lên */
+  transition: opacity 1.2s ease 0.3s; /* 2. Hiện dần trong 1.2s, trễ 0.3s */
+}
 
-  /* Khi cuộn xuống -> từ từ rõ nét lên đè khít vào hình cũ */
-  .scene.revealed .small-center {
-    opacity: 1;
-  }
+.scene.revealed .small-center {
+  opacity: 1;
+}
 
   /* Nhịp 1: Kéo màn mờ (rõ nét lên trước) */
   .scene.revealed .small-center {
