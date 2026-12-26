@@ -79,52 +79,6 @@
     opacity: 0;
     transition: opacity 0.8s ease 1s;
   }
-
-  /* Chữ gợi ý nhỏ ở dưới */
-  .hint {
-    position: absolute;
-    bottom: 24px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(43, 45, 66, 0.85);
-    color: #fff;
-    padding: 8px 20px;
-    border-radius: 20px;
-    font-size: 14px;
-    pointer-events: none;
-    transition: opacity 0.4s ease;
-    z-index: 10;
-  }
-
-  .hint.hidden {
-    opacity: 0;
-  }
-
-  /* Thông điệp hiện ra sau khi thu nhỏ xong */
-  .caption {
-    position: absolute;
-    bottom: 36px;
-    left: 50%;
-    transform: translateX(-50%) translateY(20px);
-    background: rgba(255, 255, 255, 0.92);
-    color: #222;
-    padding: 14px 26px;
-    border-radius: 16px;
-    font-size: 16px;
-    font-weight: 500;
-    text-align: center;
-    max-width: 85%;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
-    opacity: 0;
-    pointer-events: none;
-    transition: all 0.8s ease 1.5s;
-    z-index: 10;
-  }
-
-  .caption.show {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
 </style>
 </head>
 <body>
@@ -135,18 +89,9 @@
     <img src="Tự kỷ (4).png" class="small-center" alt="4 mảnh trung tâm">
   </div>
 
- <div class="hint" id="hint">Chạm vào mảnh ghép để xem bức tranh lớn</div>
-
-  <div class="caption" id="caption">
-    Câu chuyện này chỉ là một mảnh ghép nhỏ giữa vô vàn câu chuyện ngoài kia.
-  </div>
-</div>
-
 <script>
   const stage = document.getElementById('stage');
   const scene = document.getElementById('scene');
-  const hint = document.getElementById('hint');
-  const caption = document.getElementById('caption');
 
   let step = 0; // 0: đang ẩn, 1: hiện rõ, 2: zoom out
 
@@ -154,18 +99,12 @@
     if (step === 0) {
       step = 1;
       scene.classList.add('revealed');
-      hint.textContent = 'Chạm thêm lần nữa để xem bức tranh lớn';
     } else if (step === 1) {
       step = 2;
       scene.classList.add('zoomed-out');
-      hint.classList.add('hidden');
-      caption.classList.add('show');
     } else {
       step = 0;
       scene.classList.remove('zoomed-out', 'revealed');
-      hint.classList.remove('hidden');
-      hint.textContent = 'Chạm vào mảnh ghép để xem rõ';
-      caption.classList.remove('show');
     }
   });
 </script>
